@@ -18,14 +18,24 @@ Obstacles are introduced gradually as your score rises, with horizontal spacing 
 
 ---
 
-## 2. Power-Ups
+## 2. Power-Ups & Upgrades
 
-Power-ups spawn between obstacles and appear below your score with a live countdown ring:
+Power-ups spawn between obstacles and appear below your score with a live countdown ring. Each can be upgraded from **Lv. 1 → Lv. 4** in the Shop's **Upgrades** tab:
 
-- **Shield (`S`)**: Surrounds the player with a cyan bubble and absorbs one fatal hit, granting brief invulnerability.
-- **Slow Motion (`T`)**: Cuts world and obstacle speed for **5 seconds**.
-- **Magnet (`M`)**: Pulls nearby coins toward the player for **8 seconds**.
-- **Double Score (`2X`)**: Doubles distance points earned for **10 seconds**.
+- **Shield (`S`)**: Absorbs one fatal hit and grants post-hit invulnerability (`1.1s` → `1.6s` → `2.2s` → `3.0s`).
+- **Slow Motion (`T`)**: Cuts world and obstacle speed (`5s` → `6.5s` → `8s` → `10s`).
+- **Magnet (`M`)**: Pulls nearby coins toward the player (`8s` → `10s` → `12s` → `15s`).
+- **Double Score (`2X`)**: Doubles distance points earned (`10s` → `12.5s` → `15s` → `18s`).
+
+---
+
+## 3. Biome Stages, Revive & Daily Rewards
+
+- **Biome Stages**: Every `1000` points, the world transitions to a new visual stage (**Neon City** → **Crimson Sunset** → **Quantum Void** → **Hyper Gold**).
+- **Live `BEST` Marker**: A glowing dashed `BEST` line appears on the track at your previous high score.
+- **Second-Chance Revive**: Once per run on Game Over, spend `50` coins to clear nearby hazards and continue with `2.2s` of invulnerability.
+- **7-Day Daily Rewards**: Claim escalating daily coin bonuses (`25`, `40`, `60`, `80`, `110`, `150`, `200`).
+- **Lifetime Stats**: Tracks Total Runs, Best Score, Total Flips, Coins Earned, Best Combo, and Total Score.
 
 ---
 

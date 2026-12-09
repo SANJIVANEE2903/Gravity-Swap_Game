@@ -199,9 +199,170 @@
     .btn-grid {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-top: 12px;
+    }
+
+    /* ---------- SHOP TABS & UPGRADES ---------- */
+    .tab-bar {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--neon-cyan), #3b82f6);
+      color: #060918;
+    }
+
+    .upgrade-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upgrade-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .upgrade-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .upgrade-sub {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .upgrade-pips {
+      display: flex;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .pip {
+      width: 16px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .pip.filled {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 245, 255, 0.6);
+    }
+
+    .btn-upgrade {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--neon-gold);
+      white-space: nowrap;
+    }
+
+    .btn-upgrade.maxed {
+      background: rgba(46, 229, 157, 0.15);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    /* ---------- STATS & DAILY REWARD ---------- */
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: center;
+    }
+
+    .stat-box-val {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .stat-box-lbl {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .daily-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .daily-day {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+    }
+
+    .daily-day.today {
+      border-color: var(--neon-gold);
+      background: rgba(255, 209, 102, 0.14);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.25);
+    }
+
+    .daily-day.done {
+      border-color: var(--neon-green);
+      opacity: 0.7;
+    }
+
+    .daily-day:last-child {
+      grid-column: span 2;
     }
 
     .btn-tile {
@@ -777,6 +938,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             Missions
           </button>
+          <button class="btn btn-tile" id="btnStats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Stats
+          </button>
           <button class="btn btn-tile" id="btnSettings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             Settings
@@ -826,6 +991,7 @@
           <span>+<strong id="goCoins" style="color: var(--neon-gold);">0</strong> Coins</span>
         </div>
         <div class="stack-btns">
+          <button class="btn btn-pink" id="btnRevive" style="display:none;">REVIVE (<span class="coin-dot"></span>50)</button>
           <button class="btn btn-primary" id="btnRetry">Retry</button>
           <button class="btn btn-secondary" id="btnMenuGO">Main Menu</button>
         </div>
@@ -836,11 +1002,37 @@
     <section id="shopScreen" class="screen blurred">
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Skin Shop</h2>
+          <h2 class="panel-title">Shop</h2>
           <div class="hud-coins"><span class="coin-dot"></span><span id="shopCoins">0</span></div>
         </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabSkins">Skins</button>
+          <button class="tab-btn" id="tabUpgrades">Upgrades</button>
+        </div>
         <div class="skin-grid" id="skinGrid"></div>
+        <div class="scroll-list" id="upgradeList" style="display:none;"></div>
         <button class="btn btn-secondary" id="btnShopBack" style="margin-top: 14px;">Back</button>
+      </div>
+    </section>
+
+    <!-- STATS SCREEN -->
+    <section id="statsScreen" class="screen blurred">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Lifetime Stats</h2>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <button class="btn btn-secondary" id="btnStatsBack">Back</button>
+      </div>
+    </section>
+
+    <!-- DAILY REWARD SCREEN -->
+    <section id="dailyScreen" class="screen blurred">
+      <div class="panel">
+        <h2 class="panel-title" style="margin-bottom: 4px;">Daily Reward</h2>
+        <p style="margin:0 0 8px; font-size:0.8rem; color:rgba(255,255,255,0.65);">Come back every day for bigger coin bonuses!</p>
+        <div class="daily-grid" id="dailyGrid"></div>
+        <button class="btn btn-primary" id="btnClaimDaily">CLAIM REWARD</button>
       </div>
     </section>
 
@@ -902,6 +1094,7 @@
         MAX_COMBO: 4,
         NEAR_MISS_DIST: 24,        // Extra pixels around spikes/saws for "CLOSE!"
         NEAR_MISS_BONUS: 25,
+        REVIVE_COST: 50,
         POWERUP_DURATIONS: {
           slowmo: 5,
           magnet: 8,
@@ -914,6 +1107,22 @@
           gravityZone: 350
         }
       };
+
+      const BIOMES = [
+        { name: "Neon City", top: "#070616", mid: "#150e36", bot: "#0a071a", track: "#00f5ff", grid: "rgba(0,245,255,0.14)", mtn: "rgba(42,18,82,0.45)", mtnLine: "rgba(168,85,247,0.25)" },
+        { name: "Crimson Sunset", top: "#160516", mid: "#3a0b2e", bot: "#140412", track: "#ff2a85", grid: "rgba(255,42,133,0.16)", mtn: "rgba(75,16,52,0.45)", mtnLine: "rgba(255,42,133,0.28)" },
+        { name: "Quantum Void", top: "#051316", mid: "#0c2c38", bot: "#041014", track: "#2ee59d", grid: "rgba(46,229,157,0.15)", mtn: "rgba(12,56,64,0.45)", mtnLine: "rgba(46,229,157,0.28)" },
+        { name: "Hyper Gold", top: "#161005", mid: "#38240a", bot: "#140d04", track: "#ffd166", grid: "rgba(255,209,102,0.16)", mtn: "rgba(68,45,12,0.45)", mtnLine: "rgba(255,209,102,0.28)" }
+      ];
+
+      const UPGRADE_DEFS = [
+        { id: "slowmo", name: "Slow Motion", desc: "Extends Slow-Mo duration", values: [5, 6.5, 8, 10], unit: "s", costs: [40, 80, 150] },
+        { id: "magnet", name: "Coin Magnet", desc: "Extends Magnet duration", values: [8, 10, 12, 15], unit: "s", costs: [40, 80, 150] },
+        { id: "double", name: "Double Score", desc: "Extends 2x Score duration", values: [10, 12.5, 15, 18], unit: "s", costs: [50, 100, 180] },
+        { id: "shield", name: "Shield Grace", desc: "Post-hit invulnerability", values: [1.1, 1.6, 2.2, 3.0], unit: "s", costs: [50, 100, 180] }
+      ];
+
+      const DAILY_REWARDS = [25, 40, 60, 80, 110, 150, 200];
 
       /* ==========================================================================
          2. SKINS — Unlockable player shapes, colors, and trail effects
@@ -1005,6 +1214,9 @@
         unlockedSkins: ["cyan"],
         selectedSkin: "cyan",
         settings: { sound: true, music: true, vibration: true },
+        upgrades: { slowmo: 1, magnet: 1, double: 1, shield: 1 },
+        daily: { lastClaimDate: null, streak: 0 },
+        stats: { runs: 0, totalFlips: 0, totalCoins: 0, bestCombo: 1, totalScore: 0 },
         missions: [
           { ...MISSION_POOL[0], progress: 0, claimed: false },
           { ...MISSION_POOL[1], progress: 0, claimed: false },
@@ -1023,6 +1235,9 @@
             ...base,
             ...parsed,
             settings: { ...base.settings, ...(parsed.settings || {}) },
+            upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
+            daily: { ...base.daily, ...(parsed.daily || {}) },
+            stats: { ...base.stats, ...(parsed.stats || {}) },
             unlockedSkins: Array.isArray(parsed.unlockedSkins) ? parsed.unlockedSkins : base.unlockedSkins,
             missions: Array.isArray(parsed.missions) && parsed.missions.length === 3 ? parsed.missions : base.missions
           };
@@ -1228,6 +1443,10 @@
         shakeTime: 0,
         shakePower: 0,
         invulnTimer: 0,
+        usedRevive: false,
+        currentStage: 1,
+        bestMarkerScore: 0,
+        passedBest: false,
         powerups: {
           shield: false,
           slowmo: 0,
@@ -1319,6 +1538,18 @@
         return SKINS.find(s => s.id === save.selectedSkin) || SKINS[0];
       }
 
+      function getPowerupDuration(type) {
+        const def = UPGRADE_DEFS.find(u => u.id === type);
+        const lvl = (save.upgrades && save.upgrades[type]) || 1;
+        return def ? def.values[Math.min(lvl - 1, def.values.length - 1)] : CONFIG.POWERUP_DURATIONS[type];
+      }
+
+      function getShieldInvuln() {
+        const def = UPGRADE_DEFS.find(u => u.id === "shield");
+        const lvl = (save.upgrades && save.upgrades.shield) || 1;
+        return def ? def.values[Math.min(lvl - 1, def.values.length - 1)] : 1.1;
+      }
+
       function showToast(text) {
         const banner = document.getElementById("toastBanner");
         document.getElementById("toastText").textContent = text;
@@ -1400,6 +1631,7 @@
 
         AudioSys.sfxFlip(player.gravityDir);
         AudioSys.vibrate(14);
+        save.stats.totalFlips++;
         updateMissionProgress("flips", 1);
 
         // Hide tutorial hint after first flip
@@ -1538,7 +1770,7 @@
 
         if (game.powerups.shield) {
           game.powerups.shield = false;
-          game.invulnTimer = 1.1;
+          game.invulnTimer = getShieldInvuln();
           game.shakeTime = 0.22;
           game.shakePower = 8;
           spawnParticles(player.x + player.size / 2, player.y + player.size / 2, "#00f5ff", 22, 240);
@@ -1564,6 +1796,7 @@
         const isNewBest = finalScore > save.highScore;
         if (isNewBest) save.highScore = finalScore;
         save.coins += game.runCoins;
+        save.stats.totalScore += finalScore;
         persistSave();
 
         updateMissionProgress("score", finalScore, true);
@@ -1653,6 +1886,23 @@
         const scoreMult = game.powerups.double > 0 ? 2 : 1;
         game.score += CONFIG.SCORE_RATE * (game.speed / CONFIG.BASE_SPEED) * scoreMult * worldDt;
         document.getElementById("hudScore").textContent = Math.floor(game.score);
+
+        // Biome stage transitions every 1000 points
+        const stage = Math.floor(game.score / 1000) + 1;
+        if (stage > game.currentStage) {
+          game.currentStage = stage;
+          const biome = BIOMES[(stage - 1) % BIOMES.length];
+          showToast(`STAGE ${stage}: ${biome.name.toUpperCase()}!`);
+          AudioSys.sfxPowerup();
+        }
+
+        // Live BEST record marker celebration
+        if (game.bestMarkerScore > 50 && !game.passedBest && game.score >= game.bestMarkerScore) {
+          game.passedBest = true;
+          spawnFloatingText(player.x + 20, player.y - 20, "NEW RECORD!", "#ffd166");
+          spawnParticles(player.x + player.size / 2, player.y + player.size / 2, "#ffd166", 20, 220);
+          AudioSys.sfxPowerup();
+        }
 
         updateParallax(game.speed * worldDt);
 
@@ -1791,6 +2041,8 @@
             game.comboTimer = CONFIG.COMBO_WINDOW;
             const earned = game.combo;
             game.runCoins += earned;
+            save.stats.totalCoins += earned;
+            if (game.combo > save.stats.bestCombo) save.stats.bestCombo = game.combo;
             document.getElementById("hudCoins").textContent = save.coins + game.runCoins;
             updateComboHUD(true);
             spawnParticles(c.x, c.y, "#ffd166", 10, 150);
@@ -1813,7 +2065,7 @@
               game.powerups.shield = true;
               spawnFloatingText(p.x, p.y, "SHIELD!", "#00f5ff");
             } else {
-              game.powerups[p.type] = CONFIG.POWERUP_DURATIONS[p.type];
+              game.powerups[p.type] = getPowerupDuration(p.type);
               const labels = { slowmo: "SLOW-MO!", magnet: "MAGNET!", double: "2X SCORE!" };
               spawnFloatingText(p.x, p.y, labels[p.type], "#2ee59d");
             }
@@ -1847,16 +2099,12 @@
          12. RENDERER — Synthwave Background, Obstacles, Player & Skins
          ========================================================================== */
       function drawBackground() {
-        // Slowly shift background hue as score increases
-        const shift = Math.min(1, game.score / 2500);
-        const topColor = shift < 0.5 ? "#070616" : "#12061c";
-        const midColor = shift < 0.5 ? "#150e36" : "#280b3b";
-        const botColor = "#0a071a";
+        const biome = BIOMES[(game.currentStage - 1) % BIOMES.length];
 
         const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, topColor);
-        grad.addColorStop(0.55, midColor);
-        grad.addColorStop(1, botColor);
+        grad.addColorStop(0, biome.top);
+        grad.addColorStop(0.55, biome.mid);
+        grad.addColorStop(1, biome.bot);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
@@ -1870,8 +2118,8 @@
 
         // Layer 2: Distant Synthwave Grid Mountains
         ctx.save();
-        ctx.fillStyle = "rgba(42, 18, 82, 0.45)";
-        ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
+        ctx.fillStyle = biome.mtn;
+        ctx.strokeStyle = biome.mtnLine;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, floorY);
@@ -1887,7 +2135,7 @@
         // Layer 3: Near Perspective Grid Lines on floor & ceiling
         const gridSpacing = 70;
         const offset = (game.elapsed * game.speed * 0.65) % gridSpacing;
-        ctx.strokeStyle = "rgba(0, 245, 255, 0.14)";
+        ctx.strokeStyle = biome.grid;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = -offset; x < W + gridSpacing; x += gridSpacing) {
@@ -1898,11 +2146,31 @@
         }
         ctx.stroke();
 
+        // Live BEST Record Marker Line
+        if (game.mode === "playing" && game.bestMarkerScore > 50) {
+          const markerX = player.x + (game.bestMarkerScore - game.score) * 14;
+          if (markerX > -40 && markerX < W + 40) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 209, 102, 0.78)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.moveTo(markerX, ceilingY);
+            ctx.lineTo(markerX, floorY);
+            ctx.stroke();
+            ctx.fillStyle = "#ffd166";
+            ctx.font = "bold 11px Orbitron, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("BEST", markerX, ceilingY + 18);
+            ctx.restore();
+          }
+        }
+
         // Neon Track Borders (Ceiling & Floor)
         ctx.save();
-        ctx.shadowColor = "#00f5ff";
+        ctx.shadowColor = biome.track;
         ctx.shadowBlur = 14;
-        ctx.strokeStyle = "#00f5ff";
+        ctx.strokeStyle = biome.track;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(0, ceilingY);
@@ -2257,6 +2525,8 @@
         gameover: document.getElementById("gameoverScreen"),
         shop: document.getElementById("shopScreen"),
         missions: document.getElementById("missionsScreen"),
+        stats: document.getElementById("statsScreen"),
+        daily: document.getElementById("dailyScreen"),
         settings: document.getElementById("settingsScreen")
       };
 
@@ -2292,9 +2562,9 @@
         bar.innerHTML = "";
         const items = [];
         if (game.powerups.shield) items.push({ key: "shield", label: "🛡", ratio: 1, color: "#00f5ff" });
-        if (game.powerups.slowmo > 0) items.push({ key: "slowmo", label: "⏱", ratio: game.powerups.slowmo / CONFIG.POWERUP_DURATIONS.slowmo, color: "#a855f7" });
-        if (game.powerups.magnet > 0) items.push({ key: "magnet", label: "🧲", ratio: game.powerups.magnet / CONFIG.POWERUP_DURATIONS.magnet, color: "#ff2a85" });
-        if (game.powerups.double > 0) items.push({ key: "double", label: "2x", ratio: game.powerups.double / CONFIG.POWERUP_DURATIONS.double, color: "#2ee59d" });
+        if (game.powerups.slowmo > 0) items.push({ key: "slowmo", label: "⏱", ratio: game.powerups.slowmo / getPowerupDuration("slowmo"), color: "#a855f7" });
+        if (game.powerups.magnet > 0) items.push({ key: "magnet", label: "🧲", ratio: game.powerups.magnet / getPowerupDuration("magnet"), color: "#ff2a85" });
+        if (game.powerups.double > 0) items.push({ key: "double", label: "2x", ratio: game.powerups.double / getPowerupDuration("double"), color: "#2ee59d" });
 
         const r = 18;
         const circ = 2 * Math.PI * r;
@@ -2319,6 +2589,10 @@
         document.getElementById("goCoins").textContent = earnedCoins;
         document.getElementById("newBestBadge").classList.toggle("show", isNewBest);
 
+        const reviveBtn = document.getElementById("btnRevive");
+        const canRevive = !game.usedRevive && save.coins >= CONFIG.REVIVE_COST;
+        reviveBtn.style.display = canRevive ? "inline-flex" : "none";
+
         // Counting-up score animation
         const scoreEl = document.getElementById("goScore");
         const start = performance.now();
@@ -2332,8 +2606,23 @@
         requestAnimationFrame(tickCount);
       }
 
+      let shopTab = "skins";
+
+      function setShopTab(tab) {
+        shopTab = tab;
+        document.getElementById("tabSkins").classList.toggle("active", tab === "skins");
+        document.getElementById("tabUpgrades").classList.toggle("active", tab === "upgrades");
+        document.getElementById("skinGrid").style.display = tab === "skins" ? "grid" : "none";
+        document.getElementById("upgradeList").style.display = tab === "upgrades" ? "flex" : "none";
+        renderShop();
+      }
+
       function renderShop() {
         refreshMenuStats();
+        if (shopTab === "upgrades") {
+          renderUpgrades();
+          return;
+        }
         const grid = document.getElementById("skinGrid");
         grid.innerHTML = "";
 
@@ -2419,6 +2708,96 @@
         });
       }
 
+      function renderUpgrades() {
+        const list = document.getElementById("upgradeList");
+        list.innerHTML = "";
+        UPGRADE_DEFS.forEach(def => {
+          const lvl = save.upgrades[def.id] || 1;
+          const isMax = lvl >= def.values.length;
+          const cost = isMax ? 0 : def.costs[lvl - 1];
+          const curVal = def.values[lvl - 1];
+          const nextVal = isMax ? curVal : def.values[lvl];
+
+          const card = document.createElement("div");
+          card.className = "upgrade-card";
+          const pips = def.values.map((_, idx) => `<span class="pip ${idx < lvl ? "filled" : ""}"></span>`).join("");
+
+          card.innerHTML = `
+            <div class="upgrade-info">
+              <div class="upgrade-title">${def.name} (Lv.${lvl})</div>
+              <div class="upgrade-sub">${def.desc}: ${curVal}${def.unit}${isMax ? " (MAX)" : ` &rarr; ${nextVal}${def.unit}`}</div>
+              <div class="upgrade-pips">${pips}</div>
+            </div>
+            <button class="btn btn-upgrade ${isMax ? "maxed" : ""}">${isMax ? "MAXED" : `<span class="coin-dot"></span>${cost}`}</button>
+          `;
+
+          card.querySelector("button").addEventListener("click", () => {
+            if (isMax) return;
+            AudioSys.sfxClick();
+            if (save.coins >= cost) {
+              save.coins -= cost;
+              save.upgrades[def.id] = lvl + 1;
+              persistSave();
+              AudioSys.sfxPowerup();
+              showToast(`${def.name} upgraded to Lv.${lvl + 1}!`);
+              refreshMenuStats();
+              renderUpgrades();
+            } else {
+              showToast(`Need ${cost - save.coins} more coins!`);
+            }
+          });
+          list.appendChild(card);
+        });
+      }
+
+      function renderStats() {
+        const grid = document.getElementById("statsGrid");
+        const s = save.stats;
+        const items = [
+          { label: "Total Runs", val: s.runs },
+          { label: "Best Score", val: save.highScore },
+          { label: "Total Flips", val: s.totalFlips },
+          { label: "Coins Earned", val: s.totalCoins },
+          { label: "Best Combo", val: `x${s.bestCombo}` },
+          { label: "Total Score", val: s.totalScore }
+        ];
+        grid.innerHTML = items.map(it => `
+          <div class="stat-box">
+            <div class="stat-box-val">${it.val}</div>
+            <div class="stat-box-lbl">${it.label}</div>
+          </div>
+        `).join("");
+      }
+
+      function getLocalDateStr(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function checkDailyReward() {
+        const today = getLocalDateStr(0);
+        if (save.daily.lastClaimDate === today) return;
+
+        const yesterday = getLocalDateStr(-1);
+        if (save.daily.lastClaimDate !== yesterday) {
+          save.daily.streak = 0;
+        }
+        const dayIdx = save.daily.streak % 7;
+        const grid = document.getElementById("dailyGrid");
+        grid.innerHTML = DAILY_REWARDS.map((amt, idx) => {
+          const cls = idx < dayIdx ? "done" : idx === dayIdx ? "today" : "";
+          return `
+            <div class="daily-day ${cls}">
+              <span style="opacity:0.7;">Day ${idx + 1}</span>
+              <strong style="color:var(--neon-gold); font-family:var(--font-display);"><span class="coin-dot"></span> ${amt}</strong>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("btnClaimDaily").textContent = `CLAIM +${DAILY_REWARDS[dayIdx]} COINS`;
+        showScreen("daily");
+      }
+
       function syncSettingsUI() {
         document.getElementById("toggleSound").classList.toggle("on", save.settings.sound);
         document.getElementById("toggleMusic").classList.toggle("on", save.settings.music);
@@ -2440,9 +2819,15 @@
         game.comboTimer = 0;
         game.shakeTime = 0;
         game.invulnTimer = 0;
+        game.usedRevive = false;
+        game.currentStage = 1;
+        game.bestMarkerScore = save.highScore;
+        game.passedBest = false;
         game.powerups = { shield: false, slowmo: 0, magnet: 0, double: 0 };
         game.nextSpawnX = W + 120;
         game.lastObstacleType = "none";
+        save.stats.runs++;
+        persistSave();
 
         player.gravityDir = 1;
         player.grounded = true;
@@ -2479,6 +2864,26 @@
         showScreen("hud");
       }
 
+      function reviveRun() {
+        if (game.usedRevive || save.coins < CONFIG.REVIVE_COST) return;
+        save.coins -= CONFIG.REVIVE_COST;
+        persistSave();
+
+        game.usedRevive = true;
+        game.mode = "playing";
+        game.invulnTimer = 2.2;
+        game.shakeTime = 0;
+
+        // Clear obstacles near player so revive is safe
+        obstacles = obstacles.filter(ob => ob.x > player.x + 280 || ob.x + (ob.w || ob.r * 2 || 40) < player.x - 60);
+
+        document.getElementById("hudCoins").textContent = save.coins + game.runCoins;
+        spawnParticles(player.x + player.size / 2, player.y + player.size / 2, "#00f5ff", 24, 240);
+        spawnFloatingText(player.x + 20, player.y - 16, "REVIVED!", "#00f5ff");
+        AudioSys.sfxPowerup();
+        showScreen("hud");
+      }
+
       function goToMenu() {
         game.mode = "menu";
         obstacles = [];
@@ -2490,19 +2895,37 @@
 
       // Button events
       document.getElementById("btnPlay").addEventListener("click", () => { AudioSys.sfxClick(); startRun(); });
-      document.getElementById("btnShop").addEventListener("click", () => { AudioSys.sfxClick(); renderShop(); showScreen("shop"); });
+      document.getElementById("btnShop").addEventListener("click", () => { AudioSys.sfxClick(); setShopTab("skins"); showScreen("shop"); });
+      document.getElementById("tabSkins").addEventListener("click", () => { AudioSys.sfxClick(); setShopTab("skins"); });
+      document.getElementById("tabUpgrades").addEventListener("click", () => { AudioSys.sfxClick(); setShopTab("upgrades"); });
       document.getElementById("btnMissions").addEventListener("click", () => { AudioSys.sfxClick(); renderMissions(); showScreen("missions"); });
+      document.getElementById("btnStats").addEventListener("click", () => { AudioSys.sfxClick(); renderStats(); showScreen("stats"); });
       document.getElementById("btnSettings").addEventListener("click", () => { AudioSys.sfxClick(); syncSettingsUI(); showScreen("settings"); });
 
       document.getElementById("btnShopBack").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
       document.getElementById("btnMissionsBack").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
+      document.getElementById("btnStatsBack").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
       document.getElementById("btnSettingsBack").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
+
+      document.getElementById("btnClaimDaily").addEventListener("click", () => {
+        const dayIdx = save.daily.streak % 7;
+        const reward = DAILY_REWARDS[dayIdx];
+        save.coins += reward;
+        save.stats.totalCoins += reward;
+        save.daily.lastClaimDate = getLocalDateStr(0);
+        save.daily.streak = dayIdx + 1;
+        persistSave();
+        AudioSys.sfxPowerup();
+        showToast(`Daily Reward: +${reward} Coins!`);
+        goToMenu();
+      });
 
       document.getElementById("btnPause").addEventListener("click", (e) => { e.stopPropagation(); AudioSys.sfxClick(); pauseGame(); });
       document.getElementById("btnResume").addEventListener("click", () => { AudioSys.sfxClick(); resumeGame(); });
       document.getElementById("btnRestartPause").addEventListener("click", () => { AudioSys.sfxClick(); startRun(); });
       document.getElementById("btnMenuPause").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
 
+      document.getElementById("btnRevive").addEventListener("click", () => { AudioSys.sfxClick(); reviveRun(); });
       document.getElementById("btnRetry").addEventListener("click", () => { AudioSys.sfxClick(); startRun(); });
       document.getElementById("btnMenuGO").addEventListener("click", () => { AudioSys.sfxClick(); goToMenu(); });
 
@@ -2582,6 +3005,7 @@
       resizeCanvas();
       refreshMenuStats();
       syncSettingsUI();
+      checkDailyReward();
       requestAnimationFrame(loop);
     })();
   </script>

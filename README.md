@@ -21,9 +21,12 @@
 - **Progression & Economy**:
   - **Combo System** (`x2`, `x3`, `x4`) for collecting coins in quick succession
   - **Near-Miss Bonus** (`CLOSE! +25`) for skimming past spikes
-  - **Skin Shop**: 6 unlockable skins with unique shapes and trails (glow, fire, rainbow, sparkles, pulse, plasma)
+  - **Shop (Skins & Upgrades)**: 6 unlockable skins with unique shapes/trails plus Lv. 1–4 upgrades for **Slow-Mo**, **Magnet**, **Double Score**, and **Shield Grace**
+  - **Second-Chance Revive**: Spend `50` coins once per run on Game Over to continue with `2.2s` invulnerability
+  - **7-Day Daily Rewards & Lifetime Stats**: Escalating daily coin streak (`+25` to `+200`) and full lifetime stat tracking
+  - **Biome Stages & Live `BEST` Marker**: World theme evolves every `1000` points (*Neon City* → *Crimson Sunset* → *Quantum Void* → *Hyper Gold*) with a live `BEST` record line on the track
   - **Missions**: 3 active goals at a time with automatic coin rewards
-  - **Persistent Save**: High score, coins, unlocked skins, selected skin, settings, and mission progress stored in `localStorage`
+  - **Persistent Save**: High score, coins, skins, upgrades, daily streak, lifetime stats, settings, and mission progress stored in `localStorage`
 - **Synthwave Visuals & Web Audio**:
   - 3-layer parallax background (stars, grid mountains, perspective track grid) with score-based color shifting
   - Procedural sound effects (flip, coin, power-up, near-miss, crash, UI click) and a toggleable looping synthwave beat generated via the **Web Audio API**
