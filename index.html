@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#080b14">
+  <title>Gravity Swap</title>
+  <style>
+    :root { color-scheme: dark; background: #080b14; }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      background: #080b14; touch-action: none;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+    canvas {
+      display: block; width: 100%; height: 100%; outline: none; touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Gravity Swap game"></canvas>
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+
+      let screenW = 0, screenH = 0, pixelRatio = 1;
+      let ceilingY = 0, floorY = 0;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const random = (min, max) => min + Math.random() * (max - min);
+
+      const game = {
+        state: "ready",
+        elapsed: 0,
+        score: 0,
+        highScore: readHighScore(),
+        speed: 340,
+        shakeTime: 0,
+        shakePower: 0
+      };
+
+      const player = {
+        x: 0, y: 0, size: 30, velocityY: 0,
+        gravityDirection: 1, grounded: true
+      };
+
+      let spikes = [], nextSpawnX = 0, trail = [], particles = [], stars = [];
+      let previousTime = 0;
+
+      function readHighScore() {
+        try { return Number(localStorage.getItem("gravitySwapHighScore")) || 0; }
+        catch (_) { return 0; }
+      }
+
+      function saveHighScore(value) {
+        try { localStorage.setItem("gravitySwapHighScore", String(value)); }
+        catch (_) {}
+      }
+
+      function updateLayout() {
+        const oldWidth = screenW;
+        const oldHeight = screenH;
+        screenW = window.innerWidth;
+        screenH = window.innerHeight;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(screenW * pixelRatio);
+        canvas.height = Math.round(screenH * pixelRatio);
+        canvas.style.width = screenW + "px";
+        canvas.style.height = screenH + "px";
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        player.size = clamp(Math.min(screenW, screenH) * 0.075, 24, 38);
+        player.x = clamp(screenW * 0.22, 52, 150);
+        const margin = clamp(screenH * 0.075, 27, 48);
+        ceilingY = margin;
+        floorY = screenH - margin - player.size;
+
+        if (oldHeight === 0) {
+          player.y = floorY;
+        } else if (game.state !== "playing" || player.grounded) {
+          player.y = player.gravityDirection === 1 ? floorY : ceilingY;
+        } else {
+          player.y = clamp(player.y, ceilingY, floorY);
+        }
+
+        if (oldWidth > 0) nextSpawnX += screenW - oldWidth;
+        createStars();
+      }
+
+      function createStars() {
+        const count = Math.floor((screenW * screenH) / 11000);
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * screenW,
+          y: Math.random() * screenH,
+          radius: random(0.5, 1.5),
+          alpha: random(0.15, 0.55)
+        }));
+      }
+
+      window.addEventListener("resize", updateLayout);
+      updateLayout();
+
+      // Simple Web Audio sound effects
+      let audioContext = null;
+      function getAudioContext() {
+        if (!audioContext) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioContext = new AudioContextClass();
+        }
+        if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+        return audioContext;
+      }
+
+      function playFlipSound() {
+        const audio = getAudioContext();
+        if (!audio) return;
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        const now = audio.currentTime;
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(520, now);
+        oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        oscillator.connect(gain); gain.connect(audio.destination);
+        oscillator.start(now); oscillator.stop(now + 0.17);
+      }
+
+      function playCrashSound() {
+        const audio = getAudioContext();
+        if (!audio) return;
+        const now = audio.currentTime;
+        const length = Math.floor(audio.sampleRate * 0.22);
+        const buffer = audio.createBuffer(1, length, audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+        const noise = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+        noise.buffer = buffer;
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.2);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        noise.connect(filter); filter.connect(gain); gain.connect(audio.destination);
+        noise.start(now); noise.stop(now + 0.23);
+      }
+
+      function resetRun() {
+        game.elapsed = 0; game.score = 0; game.speed = 340;
+        game.shakeTime = 0; game.shakePower = 0;
+        player.velocityY = 0;
+        player.gravityDirection = 1;
+        player.grounded = true;
+        player.y = floorY;
+        spikes = []; trail = []; particles = [];
+        nextSpawnX = screenW + 130;
+        spawnSpikesAhead();
+      }
+
+      function spawnSpikesAhead() {
+        while (nextSpawnX < screenW + 520) {
+          const spikeWidth = player.size * 0.95;
+          const spikeHeight = player.size * random(0.95, 1.3);
+          const count = Math.floor(random(1, 4));
+          const side = Math.random() < 0.5 ? "floor" : "ceiling";
+          const spacing = spikeWidth * 0.78;
+          const groupWidth = spikeWidth + (count - 1) * spacing;
+          for (let i = 0; i < count; i++) {
+            spikes.push({ x: nextSpawnX + i * spacing, width: spikeWidth, height: spikeHeight, side });
+          }
+          nextSpawnX += groupWidth + random(190, 340);
+        }
+      }
+
+      function handleAction() {
+        getAudioContext();
+        if (game.state === "ready" || game.state === "over") {
+          resetRun(); game.state = "playing"; return;
+        }
+        if (player.grounded) {
+          player.gravityDirection *= -1;
+          player.grounded = false;
+          player.velocityY = 0;
+          playFlipSound();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        event.preventDefault(); handleAction();
+      });
+      window.addEventListener("keydown", event => {
+        if (event.code === "Space" || event.code === "ArrowUp") {
+          event.preventDefault();
+          if (!event.repeat) handleAction();
+        }
+      });
+
+      function update(dt) {
+        updateParticles(dt);
+        if (game.shakeTime > 0) game.shakeTime = Math.max(0, game.shakeTime - dt);
+        if (game.state !== "playing") return;
+
+        game.elapsed += dt;
+        game.score = Math.floor(game.elapsed * 10);
+        game.speed = Math.min(760, 340 + game.elapsed * 13);
+        const worldMovement = game.speed * dt;
+
+        for (const spike of spikes) spike.x -= worldMovement;
+        nextSpawnX -= worldMovement;
+        spikes = spikes.filter(spike => spike.x + spike.width > -20);
+        spawnSpikesAhead();
+
+        player.velocityY += player.gravityDirection * 2200 * dt;
+        player.y += player.velocityY * dt;
+        player.grounded = false;
+
+        if (player.gravityDirection === 1 && player.y >= floorY) {
+          player.y = floorY; player.velocityY = 0; player.grounded = true;
+        } else if (player.gravityDirection === -1 && player.y <= ceilingY) {
+          player.y = ceilingY; player.velocityY = 0; player.grounded = true;
+        }
+
+        for (const bit of trail) { bit.x -= worldMovement; bit.life -= dt; }
+        trail = trail.filter(bit => bit.life > 0);
+        trail.push({ x: player.x - 5, y: player.y + player.size / 2, life: 0.3, maxLife: 0.3 });
+
+        if (spikes.some(spike => playerHitsSpike(spike))) endRun();
+      }
+
+      function playerHitsSpike(spike) {
+        const left = spike.x, right = spike.x + spike.width;
+        let triangle;
+        if (spike.side === "floor") {
+          const base = floorY + player.size;
+          triangle = [{ x: left, y: base }, { x: right, y: base }, { x: (left + right) / 2, y: base - spike.height }];
+        } else {
+          const base = ceilingY;
+          triangle = [{ x: left, y: base }, { x: right, y: base }, { x: (left + right) / 2, y: base + spike.height }];
+        }
+        const rectangle = [
+          { x: player.x, y: player.y }, { x: player.x + player.size, y: player.y },
+          { x: player.x + player.size, y: player.y + player.size }, { x: player.x, y: player.y + player.size }
+        ];
+        return polygonsOverlap(rectangle, triangle);
+      }
+
+      function polygonsOverlap(a, b) {
+        for (const polygon of [a, b]) {
+          for (let i = 0; i < polygon.length; i++) {
+            const current = polygon[i], next = polygon[(i + 1) % polygon.length];
+            const axis = { x: -(next.y - current.y), y: next.x - current.x };
+            let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+            for (const point of a) {
+              const p = point.x * axis.x + point.y * axis.y;
+              minA = Math.min(minA, p); maxA = Math.max(maxA, p);
+            }
+            for (const point of b) {
+              const p = point.x * axis.x + point.y * axis.y;
+              minB = Math.min(minB, p); maxB = Math.max(maxB, p);
+            }
+            if (maxA < minB || maxB < minA) return false;
+          }
+        }
+        return true;
+      }
+
+      function endRun() {
+        if (game.state !== "playing") return;
+        game.state = "over";
+        game.highScore = Math.max(game.highScore, game.score);
+        saveHighScore(game.highScore);
+        game.shakeTime = 0.32;
+        game.shakePower = 10;
+        makeCrashParticles();
+        playCrashSound();
+      }
+
+      function makeCrashParticles() {
+        const centerX = player.x + player.size / 2;
+        const centerY = player.y + player.size / 2;
+        for (let i = 0; i < 28; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = random(80, 320);
+          const life = random(0.35, 0.8);
+          particles.push({
+            x: centerX, y: centerY,
+            velocityX: Math.cos(angle) * speed,
+            velocityY: Math.sin(angle) * speed,
+            size: random(2, 6), life, maxLife: life,
+            color: Math.random() < 0.5 ? "#32f5c2" : "#b86bff"
+          });
+        }
+      }
+
+      function updateParticles(dt) {
+        for (const particle of particles) {
+          particle.x += particle.velocityX * dt;
+          particle.y += particle.velocityY * dt;
+          particle.velocityY += 420 * dt;
+          particle.velocityX *= Math.max(0, 1 - dt * 1.5);
+          particle.life -= dt;
+        }
+        particles = particles.filter(particle => particle.life > 0);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, screenW, screenH);
+        const gradient = ctx.createLinearGradient(0, 0, screenW, screenH);
+        gradient.addColorStop(0, "#0b1020"); gradient.addColorStop(1, "#080b14");
+        ctx.fillStyle = gradient; ctx.fillRect(0, 0, screenW, screenH);
+        drawStars();
+
+        ctx.save();
+        if (game.shakeTime > 0) {
+          const intensity = game.shakePower * (game.shakeTime / 0.32);
+          ctx.translate(random(-intensity, intensity), random(-intensity, intensity));
+        }
+        drawArena(); drawSpikes(); drawTrail();
+        if (game.state !== "over" || particles.length === 0) drawPlayer();
+        drawParticles();
+        ctx.restore();
+
+        if (game.state === "playing") drawHUD();
+        else if (game.state === "ready") drawStartScreen();
+        else drawGameOverScreen();
+      }
+
+      function drawStars() {
+        for (const star of stars) {
+          ctx.globalAlpha = star.alpha; ctx.fillStyle = "#b9d5ff";
+          ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawArena() {
+        ctx.save();
+        ctx.strokeStyle = "rgba(120, 150, 210, 0.055)";
+        ctx.lineWidth = 1;
+        const gridSize = 44;
+        const offset = game.state === "playing" ? (game.elapsed * game.speed * 0.22) % gridSize : 0;
+        for (let x = -gridSize - offset; x < screenW + gridSize; x += gridSize) {
+          ctx.beginPath(); ctx.moveTo(x, ceilingY + 1); ctx.lineTo(x, floorY + player.size); ctx.stroke();
+        }
+        drawBoundary(ceilingY, "#b86bff");
+        drawBoundary(floorY + player.size, "#32f5c2");
+        ctx.restore();
+      }
+
+      function drawBoundary(y, color) {
+        ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = 12;
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.72; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(screenW, y); ctx.stroke(); ctx.restore();
+      }
+
+      function drawSpikes() {
+        for (const spike of spikes) {
+          const middleX = spike.x + spike.width / 2;
+          const baseY = spike.side === "floor" ? floorY + player.size : ceilingY;
+          const tipY = spike.side === "floor" ? baseY - spike.height : baseY + spike.height;
+          ctx.save(); ctx.shadowColor = "#ff4f8b"; ctx.shadowBlur = 13;
+          ctx.fillStyle = "#ff4f8b"; ctx.beginPath();
+          ctx.moveTo(spike.x, baseY); ctx.lineTo(middleX, tipY);
+          ctx.lineTo(spike.x + spike.width, baseY); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawTrail() {
+        for (const bit of trail) {
+          const alpha = bit.life / bit.maxLife;
+          const size = player.size * 0.52 * alpha;
+          ctx.save(); ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = "#32f5c2";
+          ctx.shadowColor = "#32f5c2"; ctx.shadowBlur = 14;
+          ctx.fillRect(bit.x - size / 2, bit.y - size / 2, size, size); ctx.restore();
+        }
+      }
+
+      function drawPlayer() {
+        ctx.save(); ctx.shadowColor = "#32f5c2"; ctx.shadowBlur = 22;
+        ctx.fillStyle = "#32f5c2"; ctx.fillRect(player.x, player.y, player.size, player.size);
+        ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+        ctx.fillRect(player.x + player.size * 0.18, player.y + player.size * 0.16, player.size * 0.18, player.size * 0.18);
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const particle of particles) {
+          ctx.save(); ctx.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
+          ctx.fillStyle = particle.color; ctx.shadowColor = particle.color; ctx.shadowBlur = 10;
+          ctx.fillRect(particle.x, particle.y, particle.size, particle.size); ctx.restore();
+        }
+      }
+
+      function drawHUD() {
+        ctx.save(); ctx.textBaseline = "top";
+        ctx.font = "700 14px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "rgba(220, 230, 255, 0.58)"; ctx.fillText("SCORE", 22, 20);
+        ctx.font = "800 27px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#f3f6ff"; ctx.fillText(String(game.score).padStart(4, "0"), 22, 39);
+        ctx.textAlign = "right"; ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "rgba(220, 230, 255, 0.58)";
+        ctx.fillText("BEST  " + game.highScore, screenW - 22, 25);
+        ctx.textAlign = "center"; ctx.font = "500 12px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "rgba(220, 230, 255, 0.42)";
+        ctx.fillText("TAP / SPACE TO FLIP", screenW / 2, screenH - 25); ctx.restore();
+      }
+
+      function drawOverlay() {
+        ctx.fillStyle = "rgba(6, 9, 18, 0.62)";
+        ctx.fillRect(0, 0, screenW, screenH);
+      }
+
+      function drawStartScreen() {
+        drawOverlay();
+        const centerY = screenH * 0.47;
+        const titleSize = clamp(screenW * 0.105, 38, 72);
+        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#f3f6ff"; ctx.font = "800 " + titleSize + "px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("GRAVITY", screenW / 2, centerY - 43);
+        ctx.fillStyle = "#32f5c2"; ctx.fillText("SWAP", screenW / 2, centerY + 25);
+        ctx.fillStyle = "rgba(220, 230, 255, 0.68)"; ctx.font = "500 15px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("Flip gravity. Dodge the spikes.", screenW / 2, centerY + 83);
+        const pulse = 0.68 + Math.sin(performance.now() / 360) * 0.25;
+        ctx.globalAlpha = pulse; ctx.fillStyle = "#f3f6ff"; ctx.font = "700 16px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("TAP TO START", screenW / 2, centerY + 137);
+        ctx.restore();
+      }
+
+      function drawGameOverScreen() {
+        drawOverlay();
+        const centerY = screenH * 0.43;
+        const titleSize = clamp(screenW * 0.09, 34, 60);
+        ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ff5b91"; ctx.font = "800 " + titleSize + "px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("GAME OVER", screenW / 2, centerY);
+        ctx.fillStyle = "rgba(220, 230, 255, 0.62)"; ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("SCORE", screenW / 2, centerY + 55);
+        ctx.fillStyle = "#f3f6ff"; ctx.font = "800 42px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText(String(game.score), screenW / 2, centerY + 98);
+        ctx.fillStyle = "#32f5c2"; ctx.font = "600 15px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("BEST  " + game.highScore, screenW / 2, centerY + 142);
+        const pulse = 0.68 + Math.sin(performance.now() / 360) * 0.25;
+        ctx.globalAlpha = pulse; ctx.fillStyle = "#f3f6ff"; ctx.font = "700 16px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("TAP TO RESTART", screenW / 2, centerY + 202); ctx.restore();
+      }
+
+      function frame(time) {
+        if (!previousTime) previousTime = time;
+        const dt = Math.min((time - previousTime) / 1000, 0.05);
+        previousTime = time;
+        update(dt); draw();
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
