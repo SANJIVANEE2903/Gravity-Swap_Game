@@ -1,54 +1,69 @@
 # Gravity Swap
 
-**Gravity Swap** is a fast, neon-style browser game built with plain HTML, CSS, and JavaScript. Help a glowing square survive by swapping gravity and avoiding randomly generated ceiling and floor spikes.
+**Gravity Swap** is a polished, neon synthwave arcade runner built in a single HTML file using plain **HTML**, **CSS**, and **JavaScript** (zero external libraries or build tools). Flip gravity between the floor and ceiling, dodge escalating hazards, collect coins, unlock skins, and complete missions.
 
-## Play
-
-- Open `index.html` directly in a browser, or serve the repository with a local web server.
-- The player automatically moves forward as the world scrolls.
-- Tap, click, or press **Space** / **Up Arrow** to flip gravity.
-- The game gets faster as your score increases.
-- Your best score is automatically saved in browser local storage.
+---
 
 ## Features
 
-- Responsive portrait and landscape canvas
-- Touch, mouse, and keyboard controls
-- Random floor and ceiling spike obstacles
-- Gradually increasing speed
-- Neon visual style and player trail
-- Collision particles and screen shake
-- Flip and crash sound effects using the Web Audio API
-- Persistent high score
+- **Responsive Arcade Gameplay**: Smooth delta-time physics (`requestAnimationFrame`) with squash-and-stretch landing, high-DPI canvas scaling, and automatic pause when switching tabs.
+- **Gradual Obstacle Progression**:
+  - **Static Spikes** (from `0` pts)
+  - **Gravity Zones** (`350+` pts) — purple bands that automatically flip your gravity
+  - **Moving Spikes** (`500+` pts) — vertically oscillating hazards
+  - **Spinning Saw Blades** (`1000+` pts) — rotating mid-lane saws
+  - **Laser Gates** (`1500+` pts) — timed beams with warning flashes
+- **Power-Ups** (with HUD countdown rings):
+  - **Shield**: Survive one hit
+  - **Slow Motion** (`5s`): Slows world speed
+  - **Magnet** (`8s`): Pulls nearby coins toward the player
+  - **Double Score** (`10s`): `2x` distance score
+- **Progression & Economy**:
+  - **Combo System** (`x2`, `x3`, `x4`) for collecting coins in quick succession
+  - **Near-Miss Bonus** (`CLOSE! +25`) for skimming past spikes
+  - **Skin Shop**: 6 unlockable skins with unique shapes and trails (glow, fire, rainbow, sparkles, pulse, plasma)
+  - **Missions**: 3 active goals at a time with automatic coin rewards
+  - **Persistent Save**: High score, coins, unlocked skins, selected skin, settings, and mission progress stored in `localStorage`
+- **Synthwave Visuals & Web Audio**:
+  - 3-layer parallax background (stars, grid mountains, perspective track grid) with score-based color shifting
+  - Procedural sound effects (flip, coin, power-up, near-miss, crash, UI click) and a toggleable looping synthwave beat generated via the **Web Audio API**
+  - Haptic feedback (`navigator.vibrate`) on supported mobile devices
 
-## Run locally
-
-From the repository folder:
-
-```bash
-python3 -m http.server 8080
-```
-
-Visit:
-
-```text
-http://localhost:8080
-```
-
-## Technology
-
-There are no dependencies or build tools. The game uses:
-
-- HTML5 Canvas
-- CSS
-- Vanilla JavaScript
-- `requestAnimationFrame`
-- Web Audio API
-- `localStorage`
+---
 
 ## Controls
 
 | Action | Controls |
-|---|---|
-| Start / restart | Tap, click, Space, or Up Arrow |
-| Flip gravity | Tap, click, Space, or Up Arrow |
+| :--- | :--- |
+| **Flip Gravity** | Tap, Left Click, `Space`, `W`, `S`, `Up Arrow`, or `Down Arrow` |
+| **Pause / Resume** | `P`, `Escape`, or the top-left Pause button |
+| **Quick Retry** (on Game Over) | `Space` or **Retry** button |
+
+---
+
+## How to Run
+
+### Option 1: Open Directly
+Open `index.html` (or `gravity-swap.html`) directly in any modern desktop or mobile browser.
+
+### Option 2: Run a Local Web Server
+```bash
+python -m http.server 8000
+```
+Then visit `http://localhost:8000` in your browser.
+
+---
+
+## Project Files
+
+- [`index.html`](index.html) — Complete single-file game (HTML, CSS, and JavaScript)
+- [`gravity-swap.html`](gravity-swap.html) — Standalone copy of the single-file game
+- [`GAME_GUIDE.md`](GAME_GUIDE.md) — Detailed breakdown of obstacles, power-ups, skins, missions, and code structure
+
+---
+
+## Tech Stack
+
+- HTML5 Canvas (2D Context, high-DPI support)
+- Vanilla CSS (glassmorphism UI, smooth screen transitions, Google Fonts `Orbitron` & `Poppins`)
+- Vanilla JavaScript (ES6+, `requestAnimationFrame`, Web Audio API, `localStorage`, Vibration API)
